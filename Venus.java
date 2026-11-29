@@ -46,9 +46,14 @@ public class Venus {
         Scanner sc = new Scanner(System.in);
         Venus bot = new Venus();
         Database.init();
-        System.out.println("\n\u001B[1;36m=== V E N U S ===\u001B[0m");
+        String gap = " ".repeat(25);
+        System.out.println("\n\u001B[1;36m"
+            + gap + "█   █  █▀▀▀▀  █▄  █  █   █  █▀▀▀▀\n"
+            + gap + " █ █   █▀▀    █ █ █  █   █  ▀▀▀▀█\n"
+            + gap + "  █    █▄▄▄▄  █  ▀█  ▀▄▄▄▀  ▄▄▄▄█"
+            + "\u001B[0m\n");
         while (true) {
-            System.out.print("You: ");
+            System.out.print("\u001B[1mYou:\u001B[0m ");
             
             String msg = sc.nextLine();
             if (msg.equalsIgnoreCase("bye")) break;
@@ -56,7 +61,7 @@ public class Venus {
             String path = msg.substring(10).trim();
             Database.save(msg);
             System.out.println(
-                "Venus: " + Tools.run("read_file", path)
+                "\u001B[1mVenus:\u001B[0m " + Tools.run("read_file", path)
             );
             continue;
             }
@@ -66,9 +71,9 @@ public class Venus {
             if (r.startsWith("tool") && reply.contains(":")) {
                 String clean = reply.substring(reply.indexOf(":") + 1).trim();
                 String[] parts = clean.split("\\|", 2);
-                System.out.println("Venus: " + Tools.run(parts[0].trim(), parts.length > 1 ? parts[1].trim() : ""));
+                System.out.println("\u001B[1mVenus:\u001B[0m " + Tools.run(parts[0].trim(), parts.length > 1 ? parts[1].trim() : ""));
             } else {
-                System.out.println("Venus: " + reply.replace("normal_chat |", "").trim());
+                System.out.println("\u001B[1mVenus:\u001B[0m " + reply.replace("normal_chat |", "").trim());
             }
         }
     }
