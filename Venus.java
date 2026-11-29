@@ -6,6 +6,7 @@ public class Venus {
     String ask(String msg) throws Exception {
         String history = Database.lastMessages(10).replace("\\", "\\\\").replace("\"", "\\\"");
         Database.save(msg);
+        
         String sys = "You are Venus, a desktop assistant created by Mathely. Answer in short and simple words. "
             + "When user wants an action or task, reply with ONLY ONE LINE in format: TOOL: tool_name | argument. "
             + "Tools: "
@@ -45,8 +46,10 @@ public class Venus {
         Scanner sc = new Scanner(System.in);
         Venus bot = new Venus();
         Database.init();
+        System.out.println("\n\u001B[1;36m=== V E N U S ===\u001B[0m");
         while (true) {
             System.out.print("You: ");
+            
             String msg = sc.nextLine();
             if (msg.equalsIgnoreCase("bye")) break;
             if (msg.startsWith("read file ")) {
