@@ -27,7 +27,7 @@ public class Venus {
             + "User: create file test.txt -> TOOL: create_file | Desktop/test.txt "
             + "For normal conversation, reply in 1-2 friendly sentences without any TOOL format. "
             + "Old chat: " + history;
-        String json = "{\"model\":\"qwen2.5:1.5b\"," + "\"system\":\"" + sys + "\"," + "\"prompt\":"
+        String json = "{\"model\":\"qwen3:latest \"," + "\"system\":\"" + sys + "\"," + "\"prompt\":"
             + "\"" + msg.replace("\\", "\\\\").replace("\"", "\\\"") + "\",\"stream\":false}";
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("http://localhost:11434/api/generate"))
