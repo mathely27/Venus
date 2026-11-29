@@ -52,7 +52,8 @@ public class Venus {
         while (true) {
             System.out.print("\u001B[1mYou:\u001B[0m ");
             String msg = sc.nextLine();
-            if (msg.equalsIgnoreCase("bye")) break;
+            // if (msg.equalsIgnoreCase("bye")) break;
+            if (msg.startsWith("bye")) break;
             if (msg.startsWith("read file ")) {
             String path = msg.substring(10).trim();
             Database.save(msg);
