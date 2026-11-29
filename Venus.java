@@ -28,7 +28,7 @@ public class Venus {
             + "For normal conversation, reply in 1-2 friendly sentences without any TOOL format. "
             + "Old chat: " + history;
         String json = "{\"model\":\"qwen3:latest \"," + "\"system\":\"" + sys + "\"," + "\"prompt\":"
-            + "\"" + msg.replace("\\", "\\\\").replace("\"", "\\\"") + "\",\"stream\":false}";
+            + "\"" + msg.replace("\\", "\\\\").replace("\"", "\\\"") + "\",\"stream\":false,\"think\":false}";
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("http://localhost:11434/api/generate"))
             .header("Content-Type", "application/json")
@@ -49,6 +49,15 @@ public class Venus {
             System.out.print("You: ");
             String msg = sc.nextLine();
             if (msg.equalsIgnoreCase("bye")) break;
+            if (msg.startsWith("read file ")) {
+            String path = msg.substring(10).trim();
+            Database.save(msg);
+            System.out.println(
+                "Venus: " + Tools.run("read_file", path)
+            );
+            continue;
+            }
+
             String reply = bot.ask(msg);
             String r = reply.toLowerCase();
             if (r.startsWith("tool") && reply.contains(":")) {
