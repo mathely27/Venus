@@ -16,6 +16,7 @@ public class Venus {
             + "create_file | path or path|content (creates file) "
             + "delete_file | path (deletes file) "
             + "read_file | path (reads file content) "
+            + "write_file | path|content (writes content, replacing old text) "
             + "say | text (speaks text out loud) "
             + "cmd | command (runs shell command) "
             + "Examples: "
@@ -26,6 +27,7 @@ public class Venus {
             + "User: open youtube -> TOOL: open_url | https://youtube.com "
             + "User: open settings -> TOOL: open_app | System Settings "
             + "User: create file test.txt -> TOOL: create_file | Desktop/test.txt "
+            + "User: write hello in test.txt at desktop -> TOOL: write_file | Desktop/test.txt|hello "
             + "For normal conversation, reply in 1-2 friendly sentences without any TOOL format. "
             + "Old chat: " + history;
         String json = "{\"model\":\"qwen3:latest \"," + "\"system\":\"" + sys + "\"," + "\"prompt\":"
@@ -54,12 +56,12 @@ public class Venus {
             + "\u001B[0m\n");
         while (true) {
             System.out.print("\u001B[1mYou:\u001B[0m ");
-            
             String msg = sc.nextLine();
             if (msg.equalsIgnoreCase("bye")) break;
             if (msg.startsWith("read file ")) {
             String path = msg.substring(10).trim();
             Database.save(msg);
+            
             System.out.println(
                 "\u001B[1mVenus:\u001B[0m " + Tools.run("read_file", path)
             );

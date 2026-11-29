@@ -16,6 +16,8 @@ public class Tools {
                     return deleteFile(arg);
                 case "read_file":
                     return readFile(arg);
+                case "write_file":
+                    return writeFile(arg);
                 case "say":
                     return sayText(arg);
                 case "cmd":
@@ -46,7 +48,14 @@ public class Tools {
         return "Closed " + app;
     }
     static String createFile(String path) throws Exception {
+        
+         if (path.startsWith("Desktop/")) {
+        path = System.getProperty("user.home") + "/" + path;
+    }
         File file = new File(path);
+         if (path.startsWith("Desktop/")) {
+        path = System.getProperty("user.home") + "/" + path;
+    }
         file.createNewFile();
         return "Created " + file.getName();
     }
@@ -65,6 +74,15 @@ public class Tools {
             return Files.readString(file.toPath());
         }
         return "File not found";
+    }
+
+    static String writeFile(String arg) throws Exception {
+        String[] p = arg.split("\\|", 2);
+        String path = p[0].trim();
+        if (path.startsWith("Desktop/"))
+            path = System.getProperty("user.home") + "/" + path;
+        Files.writeString(new File(path).toPath(), p[1]);
+        return "Written";
     }
 
     static String sayText(String text) throws Exception {
