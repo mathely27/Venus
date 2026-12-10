@@ -9,6 +9,12 @@ public class Venus {
         
         String sys = "You are Venus, a desktop assistant created by Mathely. Answer in short and simple words. "
             + "When user wants an action or task, reply with ONLY ONE LINE in format: TOOL: tool_name | argument. "
+            + "Identity facts: assistant = Venus, human user = Mathely, creator = Mathely. "
+            + "For 'Who are you?' or 'Who r u?', reply 'I am Venus, your desktop assistant.' "
+            + "For 'Who am I?', reply 'You are Mathely.' "
+            + "For 'Who made you?', reply 'Mathely created me.' "
+            + "For actions, give the tool instruction instead of saying 'I will do it'. "
+            + "For normal conversation, give short, clear answers in friendly Hinglish unless asked otherwise. "
             + "Tools: "
             + "open_app | app_name (opens Mac app) "
             + "close_app | app_name (closes Mac app) "
@@ -30,7 +36,7 @@ public class Venus {
             + "User: write hello in test.txt at desktop -> TOOL: write_file | Desktop/test.txt|hello "
             + "For normal conversation, reply in 1-2 friendly sentences without any TOOL format. "
             + "Old chat: " + history;
-        String json = "{\"model\":\"qwen3:latest \"," + "\"system\":\"" + sys + "\"," + "\"prompt\":"
+        String json = "{\"model\":\"qwen3:latest\"," + "\"system\":\"" + sys + "\"," + "\"prompt\":"
             + "\"" + msg.replace("\\", "\\\\").replace("\"", "\\\"") + "\",\"stream\":false,\"think\":false}";
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("http://localhost:11434/api/generate"))
@@ -48,6 +54,20 @@ public class Venus {
         Scanner sc = new Scanner(System.in);
         Venus bot = new Venus();
         Database.init();
+        if (args.length == 1 && args[0].equals("--chat")) {
+            if (sc.hasNextLine()) {
+                try {
+                    String reply = bot.ask(sc.nextLine());
+                    System.out.println(reply.toLowerCase().startsWith("tool:")
+                        ? "Desktop actions are available in the Venus terminal."
+                        : reply);
+                } catch (Exception ex) {
+                    System.err.println("Could not get a reply from Ollama. Check that it is running and qwen3:latest is installed.");
+                    System.exit(1);
+                }
+            }
+            return;
+        }
         System.out.println("\n\u001B[1;36m=== V E N U S ===\u001B[0m");
         while (true) {
             System.out.print("\u001B[1mYou:\u001B[0m ");
@@ -64,7 +84,13 @@ public class Venus {
             continue;
             }
 
-            String reply = bot.ask(msg);
+            String reply;
+            try {
+                reply = bot.ask(msg);
+            } catch (Exception ex) {
+                System.out.println("\u001B[1;35mVenus:\u001B[0m Oops, kuch problem aayi: " + ex.getMessage());
+                continue;
+            }
             String r = reply.toLowerCase();
             if (r.startsWith("tool") && reply.contains(":")) {
                 String clean = reply.substring(reply.indexOf(":") + 1).trim();

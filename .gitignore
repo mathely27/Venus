@@ -1,3 +1,6 @@
 *.class
 *.db
 lib/sqlite-jdbc.jar
+.venv/
+__pycache__/
+.DS_Store

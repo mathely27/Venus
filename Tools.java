@@ -48,18 +48,13 @@ public class Tools {
         return "Closed " + app;
     }
     static String createFile(String path) throws Exception {
-        
-         if (path.startsWith("Desktop/")) {
-        path = System.getProperty("user.home") + "/" + path;
-    }
+        if (path.startsWith("Desktop/"))
+            path = System.getProperty("user.home") + "/" + path;
         File file = new File(path);
-         if (path.startsWith("Desktop/")) {
-        path = System.getProperty("user.home") + "/" + path;
-    }
+        file.getParentFile().mkdirs();
         file.createNewFile();
         return "Created " + file.getName();
     }
-
     static String deleteFile(String path) throws Exception {
         File file = new File(path);
         if (file.delete()) {
