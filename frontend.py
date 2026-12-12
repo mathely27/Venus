@@ -1,59 +1,44 @@
+import re
 from pathlib import Path
-
 from PySide6.QtCore import QProcess
-from PySide6.QtWidgets import (
-    QApplication, QHBoxLayout, QLineEdit, QPlainTextEdit, QPushButton,
-    QVBoxLayout, QWidget,
-)
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QLineEdit, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 
 app = QApplication([])
-window = QWidget()
-window.setWindowTitle("Venus")
-window.resize(460, 320)
-
+win = QWidget()
+win.setWindowTitle("Venus")
+win.resize(460, 360)
 chat = QPlainTextEdit(readOnly=True)
-prompt = QLineEdit(placeholderText="Ask Venus…")
-send = QPushButton("➜", accessibleName="Send message")
+prompt = QLineEdit(placeholderText="Ask Venus...")
+send_btn = QPushButton("Send")
 row = QHBoxLayout()
 row.addWidget(prompt)
-row.addWidget(send)
-layout = QVBoxLayout(window)
+row.addWidget(send_btn)
+layout = QVBoxLayout(win)
 layout.addWidget(chat)
 layout.addLayout(row)
 
-agent = QProcess(window)
-agent.setWorkingDirectory(str(Path(__file__).resolve().parent))
+agent = QProcess(win)
+agent.setWorkingDirectory(str(Path(__file__).parent))
 
-
-def submit():
-    message = prompt.text().strip()
-    if not message or agent.state() != QProcess.ProcessState.NotRunning:
-        return
-    chat.appendPlainText(f"You: {message}")
+def send():
+    msg = prompt.text().strip()
+    if not msg or agent.state() != QProcess.ProcessState.NotRunning: return
+    chat.appendPlainText(f"You: {msg}")
     prompt.clear()
-    send.setEnabled(False)
-    agent.start("java", ["-cp", ".:lib/*", "Venus", "--chat"])
-    agent.write((message + "\n").encode("utf-8"))
+    send_btn.setEnabled(False)
+    agent.start("java", ["-cp", ".:lib/*", "Venus"])
+    agent.write(f"{msg}\nbye\n".encode())
     agent.closeWriteChannel()
 
+def reply():
+    out = re.sub(r"\x1b\[[0-9;]*m", "", bytes(agent.readAllStandardOutput()).decode(errors="replace"))
+    err = bytes(agent.readAllStandardError()).decode(errors="replace").strip()
+    text = out.split("Venus:", 1)[-1].rsplit("You:", 1)[0].strip() if "Venus:" in out else (err or "Bye!")
+    chat.appendPlainText(f"Venus: {text}")
+    send_btn.setEnabled(True)
 
-def show_reply(exit_code, _status):
-    output = bytes(agent.readAllStandardOutput()).decode("utf-8", errors="replace")
-    error = bytes(agent.readAllStandardError()).decode("utf-8", errors="replace")
-    reply = error.strip() if exit_code else output.strip()
-    chat.appendPlainText(f"Venus: {reply or 'No reply received.'}")
-    send.setEnabled(True)
-
-
-def show_start_error(error):
-    if error == QProcess.ProcessError.FailedToStart:
-        chat.appendPlainText("Venus: Could not start Java. Check that java is on your PATH.")
-        send.setEnabled(True)
-
-
-agent.finished.connect(show_reply)
-agent.errorOccurred.connect(show_start_error)
-send.clicked.connect(submit)
-prompt.returnPressed.connect(submit)
-window.show()
+agent.finished.connect(reply)
+send_btn.clicked.connect(send)
+prompt.returnPressed.connect(send)
+win.show()
 app.exec()
