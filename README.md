@@ -1,4 +1,4 @@
-# 🪐 **Venus**
+#  **Venus**
 
 **Venus is a local AI assistant that runs on your Mac. It uses Ollama to answer questions, MySQL to save chat history, and a Python desktop interface for chatting.**
 
