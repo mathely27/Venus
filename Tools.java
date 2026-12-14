@@ -1,5 +1,7 @@
 import java.io.File;
 import java.nio.file.Files;
+import static java.net.URLEncoder.encode;
+import static java.nio.charset.StandardCharsets.UTF_8;
 public class Tools {
     public static String run(String name, String arg) {
         try {
@@ -16,12 +18,17 @@ public class Tools {
                     return deleteFile(arg);
                 case "read_file":
                     return readFile(arg);
-                case "write_file":
-                    return writeFile(arg);
                 case "say":
                     return sayText(arg);
                 case "cmd":
                     return runCmd(arg);
+                case "draft_mail":
+                    String[] mail = arg.split("\\|", 3);
+                    if (mail.length < 3 || !mail[0].trim().matches("[^\\s@,;<>]+@[^\\s@,;<>]+\\.[^\\s@,;<>]+")) return "Please provide one recipient email address, a subject, and a message.";
+                    String compose = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encode(mail[0].trim(), UTF_8)
+                        + "&su=" + encode(mail[1].trim(), UTF_8) + "&body=" + encode(mail[2].trim(), UTF_8);
+                    Process browser = new ProcessBuilder("open", compose).start();
+                    return browser.waitFor() == 0 ? "Gmail draft opened." : "Could not open Gmail.";
                 default:
                     return "Tool not found: " + name;
             }
@@ -48,13 +55,11 @@ public class Tools {
         return "Closed " + app;
     }
     static String createFile(String path) throws Exception {
-        if (path.startsWith("Desktop/"))
-            path = System.getProperty("user.home") + "/" + path;
         File file = new File(path);
-        file.getParentFile().mkdirs();
         file.createNewFile();
         return "Created " + file.getName();
     }
+
     static String deleteFile(String path) throws Exception {
         File file = new File(path);
         if (file.delete()) {
@@ -69,15 +74,6 @@ public class Tools {
             return Files.readString(file.toPath());
         }
         return "File not found";
-    }
-
-    static String writeFile(String arg) throws Exception {
-        String[] p = arg.split("\\|", 2);
-        String path = p[0].trim();
-        if (path.startsWith("Desktop/"))
-            path = System.getProperty("user.home") + "/" + path;
-        Files.writeString(new File(path).toPath(), p[1]);
-        return "Written";
     }
 
     static String sayText(String text) throws Exception {
